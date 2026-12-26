@@ -263,6 +263,7 @@ function genPicture(word, pool){
 }
 
 // Тип 2: пропущенная буква. Эмодзи скрыт (анти-паттерн).
+// speak = целое слово (не маска с пробелами) — кнопка 🔊 должна озвучивать слово, а не буквы маски.
 function genLetter(word, letterPool){
   const letters = word.en.split('');
   const idx = Math.floor(Math.random()*letters.length);
@@ -272,7 +273,7 @@ function genLetter(word, letterPool){
   const masked = letters.map((l,i)=> i===idx ? '_' : l).join(' ');
   return { key:'let:'+word.en+':'+idx, type:'letter',
     q:{text:'Вставь пропущенную букву', en:masked},
-    ans:missing, opts, value:'', fresh:true };
+    ans:missing, opts, value:'', fresh:true, speak:word.en };
 }
 
 // Тип 3: лишнее слово по семантическим категориям. 3 слова ОДНОЙ категории + 1 слово ДРУГОЙ категории.
@@ -389,15 +390,26 @@ function buildCard(module, allWords, letterPool){
 let voice=null;
 // Выбор самого разборчивого английского голоса: нейронные/Google > en-GB > en-US > любой en.
 // Старые роботизированные голоса (Microsoft Hazel и т.п.) дети плохо понимают.
+// Выбор лучшего английского голоса. На iOS (Safari) голоса Apple: стандартные
+// Samantha/Karen/Alex/Daniel/Serena… разборчивы, а старые роботизированные
+// (Grandma/Grandpa/Whisper/Albert/Bubbles…) — монотонны → в штраф.
+// Enhanced/Premium/Neural/Natural — приоритет. Кроссплатформенные лучшие
+// (Google UK English, Microsoft neural) — высший приоритет.
 function bestVoice(vs){
   let best=null,bs=-1;
   for(const v of vs){
-    const n=v.name||'',l=String(v.lang||'');let s=0;
+    const n=v.name||'',l=String(v.lang||'');
+    if(!/^en/i.test(l))continue;
+    let s=0;
     if(/google uk english/i.test(n))s=100;
-    else if(/microsoft (aria|sonia|emma|amy|benjamin|ryan|natasha|ava)/i.test(n))s=95;
+    else if(/microsoft (aria|sonia|emma|amy|benjamin|ryan|natasha|ava|libby|mai)/i.test(n))s=95;
+    else if(/enhanced|premium|neural|natural/i.test(n))s=90;
+    else if(/^(samantha|karen|alex|daniel|serena|fiona|moira|tessa|tom|victoria|kate|nicky|allison|avenir|evan|nathan)/i.test(n))s=85;
     else if(/^en-gb/i.test(l))s=80;
     else if(/^en-us/i.test(l))s=70;
     else if(/^en/i.test(l))s=60;
+    // Роботизированные/старые голоса Apple — штраф (даже при lang=en)
+    if(/grandma|grandpa|whisper|albert|bubbles|bad news|good news|jester|trash mail/i.test(n))s-=25;
     if(s>bs){bs=s;best=v}
   }
   return best;
@@ -448,7 +460,7 @@ function renderTask(){
   if(t.q.en){
     const en = document.createElement('span'); en.textContent = t.q.en; qt.appendChild(en);
     const sp = document.createElement('button'); sp.className='speak'; sp.textContent='🔊';
-    sp.addEventListener('click',()=>speak(t.q.en)); qt.appendChild(document.createTextNode(' ')); qt.appendChild(sp);
+    sp.addEventListener('click',()=>speak(t.speak||t.q.en)); qt.appendChild(document.createTextNode(' ')); qt.appendChild(sp);
   }
   const instr = document.createElement('div'); instr.style.cssText='font-size:.9rem;color:var(--muted);margin-top:4px';
   instr.textContent = t.q.text; qt.appendChild(instr);
