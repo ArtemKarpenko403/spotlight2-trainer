@@ -1,0 +1,1 @@
+publish-trainer script test content
