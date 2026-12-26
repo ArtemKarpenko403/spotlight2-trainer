@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<title>Spotlight 2 — домашний тренажёр</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card2:#273449; --text:#e2e8f0;
+    --muted:#94a3b8; --accent:#38bdf8; --accent2:#818cf8; --good:#22c55e;
+    --bad:#ef4444; --warn:#f59e0b; --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:'Nunito','Comfortaa',system-ui,-apple-system,'Segoe UI',sans-serif;
+    line-height:1.5;overflow-wrap:break-word;min-height:100vh;}
+  .wrap{max-width:900px;margin:0 auto;padding:16px;}
+  header{text-align:center;padding:14px 0;}
+  header h1{margin:0;font-size:1.4rem;font-family:'Comfortaa',system-ui,sans-serif;}
+  header .sub{color:var(--muted);font-size:.85rem;margin-top:4px;}
+  .screen{display:none;}
+  .screen.active{display:block;}
+  .card{background:var(--card);border:1px solid #334155;border-radius:var(--radius);padding:16px;margin:12px 0;}
+  .btn{display:inline-block;background:var(--accent);color:#04263a;border:none;border-radius:12px;
+    padding:11px 16px;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;}
+  .btn:hover{filter:brightness(1.1);}
+  .btn.ghost{background:var(--card2);color:var(--text);}
+  .btn.small{padding:7px 11px;font-size:.85rem;}
+  .mod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;}
+  .mod-card{background:var(--card);border:1px solid #334155;border-radius:var(--radius);
+    padding:14px;cursor:pointer;transition:border-color .15s;}
+  .mod-card:hover{border-color:var(--accent);}
+  .mod-card .en{font-weight:700;font-size:1.05rem;}
+  .mod-card .ru{color:var(--muted);font-size:.85rem;margin-top:2px;}
+  .mod-card .cnt{color:var(--accent2);font-size:.8rem;margin-top:6px;}
+  .qbox{background:var(--card);border:1px solid #334155;border-radius:var(--radius);padding:16px;margin:12px 0;}
+  .qtype{color:var(--accent2);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;}
+  .qtext{font-size:1.15rem;font-weight:700;margin:6px 0 12px;}
+  .qtext .emoji{font-size:2rem;display:block;margin-bottom:6px;}
+  .opts{display:flex;flex-wrap:wrap;gap:8px;}
+  .opt{background:var(--card2);border:1px solid #334155;border-radius:10px;padding:10px 14px;
+    cursor:pointer;font-size:1rem;font-family:inherit;color:var(--text);}
+  .opt:hover{border-color:var(--accent);}
+  .opt.correct{background:var(--good);color:#04263a;border-color:var(--good);}
+  .opt.wrong{background:var(--bad);color:#fff;border-color:var(--bad);}
+  .opt.sel{border-color:var(--accent2);}
+  .speak{background:none;border:none;cursor:pointer;font-size:1.1rem;padding:2px 6px;}
+  .inputrow{display:flex;gap:8px;align-items:center;}
+  .inputrow input{flex:1;background:var(--card2);border:1px solid #334155;border-radius:10px;
+    padding:10px 12px;color:var(--text);font-size:1rem;font-family:inherit;}
+  .feedback{margin-top:10px;font-weight:700;}
+  .feedback.ok{color:var(--good);}
+  .feedback.no{color:var(--bad);}
+  .progress{color:var(--muted);font-size:.85rem;margin:8px 0;}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;}
+  .keys-list{margin:0;padding:0;list-style:none;}
+  .keys-list li{padding:8px 0;border-bottom:1px solid #334155;font-size:.95rem;}
+  .keys-list .k{color:var(--accent2);font-weight:700;}
+  .keys-list .a{color:var(--good);font-weight:700;}
+  .stars{font-size:1.3rem;}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50;}
+  .modal.active{display:flex;}
+  .modal .box{background:var(--card);border:1px solid #334155;border-radius:var(--radius);padding:20px;max-width:340px;text-align:center;}
+  .modal .box p{margin:0 0 14px;}
+  .modal .row{display:flex;gap:8px;justify-content:center;}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🏠 Spotlight 2 — домашний тренажёр</h1>
+    <div class="sub">Английский по учебнику Spotlight 2 · 2 класс</div>
+  </header>
+
+  <div id="screen-modules" class="screen active">
+    <div class="card">
+      <div class="progress" id="stats-line"></div>
+      <p style="margin:6px 0 0;color:var(--muted);font-size:.9rem">Выбери модуль учебника и решай задания. В конце карточки — ответы (ключи).</p>
+    </div>
+    <div id="mod-grid" class="mod-grid"></div>
+  </div>
+
+  <div id="screen-card" class="screen">
+    <div class="topbar">
+      <button class="btn ghost small" id="btn-back">← Модули</button>
+      <div class="stars" id="stars-line"></div>
+    </div>
+    <div class="progress" id="card-progress"></div>
+    <div id="q-container"></div>
+    <div class="topbar" style="margin-top:12px">
+      <button class="btn ghost small" id="btn-prev">← Назад</button>
+      <button class="btn small" id="btn-next">Дальше →</button>
+    </div>
+  </div>
+
+  <div id="screen-keys" class="screen">
+    <div class="topbar">
+      <button class="btn ghost small" id="btn-keys-back">← К заданиям</button>
+      <button class="btn small" id="btn-keys-done">Завершить</button>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:1.2rem">Ответы (ключи)</h2>
+      <ul class="keys-list" id="keys-list"></ul>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <p id="modal-text"></p>
+    <div class="row">
+      <button class="btn ghost small" id="modal-no">Нет</button>
+      <button class="btn small" id="modal-yes">Да</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Лексика Spotlight 2 (сверено с книгой: XML-диалоги/песни Whiteboard + список My Home) =====
+const MODULES = [
+  { id:'starter', title:'Starter', ruTitle:'Hello!', words:[
+    {en:'hello', ru:'привет', emoji:'👋'},
+    {en:'goodbye', ru:'до свидания', emoji:'👋'},
+    {en:'hi', ru:'привет', emoji:'😊'},
+    {en:'bye', ru:'пока', emoji:'🙋'},
+  ]},
+  { id:'m1', title:'Module 1', ruTitle:'My family', words:[
+    {en:'mummy', ru:'мама', emoji:'👩'},
+    {en:'daddy', ru:'папа', emoji:'👨'},
+    {en:'grandma', ru:'бабушка', emoji:'👵'},
+    {en:'grandpa', ru:'дедушка', emoji:'👴'},
+    {en:'sister', ru:'сестра', emoji:'👧'},
+    {en:'brother', ru:'брат', emoji:'👦'},
+    {en:'family', ru:'семья', emoji:'👪'},
+    {en:'nanny', ru:'няня', emoji:'👵'},
+    {en:'one', ru:'один', emoji:'1️⃣'},
+    {en:'two', ru:'два', emoji:'2️⃣'},
+    {en:'three', ru:'три', emoji:'3️⃣'},
+    {en:'four', ru:'четыре', emoji:'4️⃣'},
+    {en:'five', ru:'пять', emoji:'5️⃣'},
+    {en:'six', ru:'шесть', emoji:'6️⃣'},
+    {en:'seven', ru:'семь', emoji:'7️⃣'},
+    {en:'eight', ru:'восемь', emoji:'8️⃣'},
+    {en:'nine', ru:'девять', emoji:'9️⃣'},
+    {en:'ten', ru:'десять', emoji:'🔟'},
+  ]},
+  { id:'m2', title:'Module 2', ruTitle:'At school', words:[
+    {en:'school', ru:'школа', emoji:'🏫'},
+    {en:'book', ru:'книга', emoji:'📖'},
+    {en:'pen', ru:'ручка', emoji:'🖊️'},
+    {en:'pencil', ru:'карандаш', emoji:'✏️'},
+    {en:'ruler', ru:'линейка', emoji:'📏'},
+    {en:'bag', ru:'портфель', emoji:'🎒'},
+    {en:'desk', ru:'парта', emoji:'🏫'},
+    {en:'teacher', ru:'учитель', emoji:'👩‍🏫'},
+    {en:'pupil', ru:'ученик', emoji:'🧒'},
+    {en:'red', ru:'красный', emoji:'🟥'},
+    {en:'yellow', ru:'жёлтый', emoji:'🟨'},
+    {en:'blue', ru:'синий', emoji:'🟦'},
+    {en:'green', ru:'зелёный', emoji:'🟩'},
+    {en:'white', ru:'белый', emoji:'⬜'},
+    {en:'black', ru:'чёрный', emoji:'⬛'},
+  ]},
+  { id:'m3', title:'Module 3', ruTitle:'My home', words:[
+    {en:'home', ru:'дом', emoji:'🏠'},
+    {en:'house', ru:'дом', emoji:'🏡'},
+    {en:'garden', ru:'сад', emoji:'🌳'},
+    {en:'kitchen', ru:'кухня', emoji:'🍳'},
+    {en:'bedroom', ru:'спальня', emoji:'🛏️'},
+    {en:'bathroom', ru:'ванная', emoji:'🚿'},
+    {en:'living room', ru:'гостиная', emoji:'🛋️'},
+    {en:'bath', ru:'ванна', emoji:'🛁'},
+    {en:'window', ru:'окно', emoji:'🪟'},
+    {en:'floor', ru:'пол', emoji:'🧱'},
+    {en:'door', ru:'дверь', emoji:'🚪'},
+    {en:'chair', ru:'стул', emoji:'🪑'},
+    {en:'table', ru:'стол', emoji:'🍽️'},
+    {en:'radio', ru:'радио', emoji:'📻'},
+    {en:'bed', ru:'кровать', emoji:'🛏️'},
+    {en:'tree house', ru:'дом на дереве', emoji:'🌲'},
+    {en:'brown', ru:'коричневый', emoji:'🟫'},
+    {en:'hall', ru:'коридор', emoji:'🚪'},
+    {en:'wall', ru:'стена', emoji:'🧱'},
+    {en:'stairs', ru:'лестница', emoji:'🪜'},
+    {en:'shelf', ru:'полка', emoji:'🗄️'},
+  ]},
+  { id:'m4', title:'Module 4', ruTitle:'Food', words:[
+    {en:'food', ru:'еда', emoji:'🍽️'},
+    {en:'burgers', ru:'бургеры', emoji:'🍔'},
+    {en:'biscuits', ru:'печенье', emoji:'🍪'},
+    {en:'bananas', ru:'бананы', emoji:'🍌'},
+    {en:'pizza', ru:'пицца', emoji:'🍕'},
+    {en:'chips', ru:'чипсы', emoji:'🥔'},
+    {en:'sandwiches', ru:'сэндвичи', emoji:'🥪'},
+    {en:'cake', ru:'торт', emoji:'🎂'},
+    {en:'candles', ru:'свечи', emoji:'🕯️'},
+    {en:'ice cream', ru:'мороженое', emoji:'🍦'},
+    {en:'chocolate cake', ru:'шоколадный торт', emoji:'🍫'},
+    {en:'bread', ru:'хлеб', emoji:'🍞'},
+    {en:'cheese', ru:'сыр', emoji:'🧀'},
+    {en:'honey', ru:'мёд', emoji:'🍯'},
+    {en:'meat', ru:'мясо', emoji:'🍖'},
+    {en:'milk', ru:'молоко', emoji:'🥛'},
+    {en:'eggs', ru:'яйца', emoji:'🥚'},
+    {en:'orange juice', ru:'апельсиновый сок', emoji:'🧃'},
+    {en:'fruit', ru:'фрукты', emoji:'🍎'},
+  ]},
+  { id:'m5', title:'Module 5', ruTitle:'Animals', words:[
+    {en:'fish', ru:'рыба', emoji:'🐟'},
+    {en:'frog', ru:'лягушка', emoji:'🐸'},
+    {en:'chimp', ru:'шимпанзе', emoji:'🐒'},
+    {en:'cat', ru:'кошка', emoji:'🐱'},
+    {en:'dog', ru:'собака', emoji:'🐶'},
+    {en:'bird', ru:'птица', emoji:'🐦'},
+    {en:'swim', ru:'плавать', emoji:'🏊'},
+    {en:'jump', ru:'прыгать', emoji:'🤸'},
+    {en:'climb', ru:'лазить', emoji:'🧗'},
+  ]},
+  { id:'toys', title:'Review', ruTitle:'My toys', words:[
+    {en:'teddy bear', ru:'мишка', emoji:'🧸'},
+    {en:'toy box', ru:'коробка с игрушками', emoji:'📦'},
+    {en:'toy soldier', ru:'игрушечный солдат', emoji:'🪖'},
+    {en:'ballerina', ru:'балерина (кукла)', emoji:'🩰'},
+    {en:'doll', ru:'кукла', emoji:'🪆'},
+  ]},
+  { id:'holiday', title:'Review', ruTitle:'Holiday', words:[
+    {en:'boat', ru:'лодка', emoji:'⛵'},
+    {en:'hat', ru:'шляпа', emoji:'👒'},
+    {en:'jacket', ru:'куртка', emoji:'🧥'},
+    {en:'island', ru:'остров', emoji:'🏝️'},
+    {en:'summer', ru:'лето', emoji:'☀️'},
+    {en:'holiday', ru:'каникулы/отпуск', emoji:'🏖️'},
+    {en:'sunny', ru:'солнечно', emoji:'☀️'},
+    {en:'raining', ru:'дождь', emoji:'🌧️'},
+    {en:'windy', ru:'ветрено', emoji:'🌬️'},
+    {en:'cold', ru:'холодно', emoji:'🥶'},
+    {en:'clown', ru:'клоун', emoji:'🤡'},
+    {en:'magician', ru:'волшебник', emoji:'🪄'},
+  ]},
+];
+// ===== Генераторы заданий (5 типов) =====
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function uniq(arr){ return Array.from(new Set(arr)); }
+
+// Тип 1: слово ↔ картинка (эмодзи). Показываем слово, выбираем картинку.
+// Дедуп по эмодзи: в вариантах не может быть двух одинаковых картинок.
+function genPicture(word, pool){
+  const seen = new Set([word.emoji]);
+  const distractors = [];
+  for(const w of shuffle(pool)){
+    if(w.en===word.en || seen.has(w.emoji)) continue;
+    seen.add(w.emoji); distractors.push(w);
+    if(distractors.length===3) break;
+  }
+  const opts = shuffle([word.emoji, ...distractors.map(w=>w.emoji)]);
+  return { key:'pic:'+word.en, type:'picture',
+    q:{text:'Выбери картинку к слову', en:word.en},
+    ans:word.emoji, opts, value:'', fresh:true };
+}
+
+// Тип 2: пропущенная буква. Эмодзи скрыт (анти-паттерн).
+function genLetter(word, letterPool){
+  const letters = word.en.split('');
+  const idx = Math.floor(Math.random()*letters.length);
+  const missing = letters[idx];
+  const distractors = shuffle(letterPool.filter(l=>l!==missing)).slice(0,3);
+  const opts = shuffle([missing, ...distractors]);
+  const masked = letters.map((l,i)=> i===idx ? '_' : l).join(' ');
+  return { key:'let:'+word.en+':'+idx, type:'letter',
+    q:{text:'Вставь пропущенную букву', en:masked},
+    ans:missing, opts, value:'', fresh:true };
+}
+
+// Тип 3: лишнее слово. Эмодзи скрыт (анти-паттерн). 3 слова модуля + 1 чужое = 4 варианта, ответ — чужое.
+function genOddOne(word, moduleWords, allWords){
+  const others = shuffle(moduleWords.filter(w=>w.en!==word.en)).slice(0,2);
+  const foreignPool = allWords.filter(w=>!moduleWords.some(m=>m.en===w.en));
+  const foreign = pick(foreignPool);
+  const opts = shuffle([word, ...others, foreign]);
+  return { key:'odd:'+foreign.en+':'+word.en, type:'odd',
+    q:{text:'Найди лишнее слово'},
+    ans:foreign.en, opts:opts.map(w=>w.en), value:'', fresh:true };
+}
+
+// Тип 4: пара слово–перевод (en ↔ ru).
+function genPair(word, pool){
+  const distractors = shuffle(pool.filter(w=>w.ru!==word.ru && w.en!==word.en)).slice(0,3);
+  const opts = shuffle([word.ru, ...distractors.map(w=>w.ru)]);
+  return { key:'pair:'+word.en, type:'pair',
+    q:{text:'Подбери перевод к слову', en:word.en},
+    ans:word.ru, opts, value:'', fresh:true };
+}
+
+// Тип 5: собрать слово из букв (открытый ответ).
+function genBuild(word){
+  let letters = word.en.split('');
+  let scrambled = shuffle(letters);
+  let guard=0;
+  while(scrambled.join('')===word.en && guard<10){ scrambled=shuffle(letters); guard++; }
+  return { key:'build:'+word.en, type:'build',
+    q:{text:'Собери слово из букв', en:scrambled.join(' ')},
+    ans:word.en, opts:null, value:'', fresh:true };
+}
+
+// Собрать случайное задание одного типа
+function makeTask(type, word, moduleWords, allWords, letterPool){
+  switch(type){
+    case 'picture': return genPicture(word, allWords);
+    case 'letter':  return genLetter(word, letterPool);
+    case 'odd':     return genOddOne(word, moduleWords, allWords);
+    case 'pair':    return genPair(word, allWords);
+    case 'build':   return genBuild(word);
+    default: return genPair(word, allWords);
+  }
+}
+// ===== Логика карточки =====
+const TASKS_PER_CARD = 12; // число заданий в карточке (легко правится)
+const TYPE_LABEL = {
+  picture:'Слово ↔ картинка', letter:'Пропущенная буква', odd:'Лишнее слово',
+  pair:'Слово и перевод', build:'Собери слово',
+};
+const state = { module:null, tasks:[], idx:0, answers:{}, results:{}, stars:0 };
+
+function buildCard(module, allWords, letterPool){
+  const words = shuffle(module.words);
+  const n = Math.min(TASKS_PER_CARD, words.length);
+  const types = shuffle(['picture','letter','odd','pair','build']);
+  const tasks = [];
+  const usedKeys = new Set();
+  for(let i=0;i<n;i++){
+    const word = words[i];
+    let type = types[i % types.length];
+    // Фразы из двух слов (living room) не собираем из букв — заменяем на пару.
+    if(type==='build' && word.en.includes(' ')) type='pair';
+    let t = makeTask(type, word, module.words, allWords, letterPool);
+    let guard=0;
+    while(usedKeys.has(t.key) && guard<8){ type=pick(types); t=makeTask(type, word, module.words, allWords, letterPool); guard++; }
+    usedKeys.add(t.key);
+    tasks.push(t);
+  }
+  return tasks;
+}
+
+function speak(text){
+  if(!window.speechSynthesis) return;
+  try{
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-GB'; u.rate = 0.9;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+function renderTask(){
+  const t = state.tasks[state.idx];
+  const cont = document.getElementById('q-container');
+  cont.innerHTML = '';
+  const box = document.createElement('div'); box.className='qbox';
+
+  const tl = document.createElement('div'); tl.className='qtype'; tl.textContent = TYPE_LABEL[t.type];
+  box.appendChild(tl);
+
+  const qt = document.createElement('div'); qt.className='qtext';
+  if(t.q.en){
+    const en = document.createElement('span'); en.textContent = t.q.en; qt.appendChild(en);
+    const sp = document.createElement('button'); sp.className='speak'; sp.textContent='🔊';
+    sp.addEventListener('click',()=>speak(t.q.en)); qt.appendChild(document.createTextNode(' ')); qt.appendChild(sp);
+  }
+  const instr = document.createElement('div'); instr.style.cssText='font-size:.9rem;color:var(--muted);margin-top:4px';
+  instr.textContent = t.q.text; qt.appendChild(instr);
+  box.appendChild(qt);
+
+  if(t.opts){
+    const opts = document.createElement('div'); opts.className='opts';
+    t.opts.forEach(o=>{
+      const b = document.createElement('button'); b.className='opt'; b.textContent=o;
+      if(t.type==='picture') b.style.fontSize='1.6rem';
+      b.addEventListener('click',()=>answer(t,o,b,opts));
+      opts.appendChild(b);
+    });
+    box.appendChild(opts);
+  } else {
+    const row = document.createElement('div'); row.className='inputrow';
+    const inp = document.createElement('input'); inp.type='text'; inp.value=t.value||''; inp.placeholder='впиши слово';
+    inp.addEventListener('input',()=>{ t.value=inp.value; });
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter') answer(t, inp.value, null, null); });
+    const chk = document.createElement('button'); chk.className='btn small'; chk.textContent='Проверить';
+    chk.addEventListener('click',()=>answer(t, inp.value, null, null));
+    row.appendChild(inp); row.appendChild(chk); box.appendChild(row);
+  }
+
+  const fb = document.createElement('div'); fb.className='feedback'; fb.id='fb'; box.appendChild(fb);
+  cont.appendChild(box);
+  updateProgress();
+}
+
+function answer(t, val, btn, optsWrap){
+  const correct = String(val).trim().toLowerCase() === String(t.ans).trim().toLowerCase();
+  state.answers[t.key]=val; state.results[t.key]=correct;
+  const fb = document.getElementById('fb');
+  if(correct){
+    fb.textContent='Верно! ✓'; fb.className='feedback ok';
+    if(btn) btn.classList.add('correct');
+  } else {
+    fb.textContent='Неверно. Правильно: '+t.ans; fb.className='feedback no';
+    if(btn){ btn.classList.add('wrong');
+      if(optsWrap) Array.from(optsWrap.children).forEach(c=>{ if(c.textContent===t.ans) c.classList.add('correct'); });
+    }
+  }
+  updateProgress();
+}
+
+function updateProgress(){
+  const done = state.tasks.filter((t,i)=> i<=state.idx && state.results[t.key]!==undefined).length;
+  document.getElementById('card-progress').textContent = 'Задание '+(state.idx+1)+' из '+state.tasks.length;
+  const correct = Object.values(state.results).filter(Boolean).length;
+  document.getElementById('stars-line').textContent = '⭐ '+correct;
+}
+
+function renderKeys(){
+  const ul = document.getElementById('keys-list'); ul.innerHTML='';
+  state.tasks.forEach((t,i)=>{
+    const li = document.createElement('li');
+    const k = document.createElement('span'); k.className='k'; k.textContent=(i+1)+'. '+t.q.en+' — ';
+    const a = document.createElement('span'); a.className='a'; a.textContent=t.ans;
+    li.appendChild(k); li.appendChild(a); ul.appendChild(li);
+  });
+}
+
+function gotoScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+}
+// ===== Навигация, статистика, инициализация =====
+const allWords = MODULES.flatMap(m=>m.words);
+const letterPool = uniq(allWords.flatMap(w=>w.en.toLowerCase().split('')).filter(c=>/^[a-z]$/.test(c)));
+
+/*__END__*/
+function loadStats(){ try{ return JSON.parse(localStorage.getItem('spotStats.v1'))||{stars:0,problems:[]}; }catch(e){ return {stars:0,problems:[]}; } }
+function saveStats(s){ try{ localStorage.setItem('spotStats.v1', JSON.stringify(s)); }catch(e){} }
+
+function renderModules(){
+  const grid = document.getElementById('mod-grid'); grid.innerHTML='';
+  MODULES.forEach(m=>{
+    const c = document.createElement('div'); c.className='mod-card';
+    const en = document.createElement('div'); en.className='en'; en.textContent=m.title;
+    const ru = document.createElement('div'); ru.className='ru'; ru.textContent=m.ruTitle;
+    const cnt = document.createElement('div'); cnt.className='cnt'; cnt.textContent=m.words.length+' слов';
+    c.appendChild(en); c.appendChild(ru); c.appendChild(cnt);
+    c.addEventListener('click',()=>startCard(m));
+    grid.appendChild(c);
+  });
+  const s = loadStats();
+  document.getElementById('stats-line').textContent = '⭐ '+s.stars+' звёзд · '+s.problems.length+' заданий в «на доработку»';
+}
+
+function startCard(module){
+  state.module = module;
+  state.tasks = buildCard(module, allWords, letterPool);
+  state.idx = 0; state.answers={}; state.results={};
+  gotoScreen('card');
+  renderTask();
+}
+
+function nextTask(){
+  if(state.idx < state.tasks.length-1){ state.idx++; renderTask(); }
+  else { showKeys(); }
+}
+function prevTask(){ if(state.idx>0){ state.idx--; renderTask(); } }
+
+function showKeys(){ renderKeys(); gotoScreen('keys'); }
+
+function finishCard(){
+  const correct = Object.values(state.results).filter(Boolean).length;
+  const s = loadStats();
+  s.stars += correct;
+  state.tasks.forEach((t,i)=>{ if(state.results[t.key]===false){ s.problems.push({en:t.q.en, ans:t.ans, type:t.type}); } });
+  saveStats(s);
+  gotoScreen('modules'); renderModules();
+}
+
+let modalYes=null;
+function askConfirm(text, onYes){
+  document.getElementById('modal-text').textContent=text;
+  modalYes=onYes;
+  document.getElementById('modal').classList.add('active');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('active'); modalYes=null; }
+
+function init(){
+  document.getElementById('btn-back').addEventListener('click',()=>{
+    if(Object.keys(state.results).length>0){
+      askConfirm('Вернуться к модулям? Прогресс карточки не сохранится.', ()=>{ gotoScreen('modules'); renderModules(); });
+    } else { gotoScreen('modules'); renderModules(); }
+  });
+  document.getElementById('btn-prev').addEventListener('click',prevTask);
+  document.getElementById('btn-next').addEventListener('click',nextTask);
+  document.getElementById('btn-keys-back').addEventListener('click',()=>{ state.idx=state.tasks.length-1; renderTask(); gotoScreen('card'); });
+  document.getElementById('btn-keys-done').addEventListener('click',finishCard);
+  document.getElementById('modal-yes').addEventListener('click',()=>{ const f=modalYes; closeModal(); if(f)f(); });
+  document.getElementById('modal-no').addEventListener('click',closeModal);
+  renderModules();
+}
+
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
+else init();
+</script>
+</body>
+</html>
