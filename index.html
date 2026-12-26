@@ -55,6 +55,7 @@
   .opt.correct{background:var(--good);color:#04263a;border-color:var(--good);}
   .opt.wrong{background:var(--bad);color:#fff;border-color:var(--bad);}
   .opt.sel{border-color:var(--accent2);}
+  .opt-img{width:72px;height:72px;object-fit:contain;display:block;margin:0 auto;}
   .speak{background:none;border:none;cursor:pointer;font-size:1.1rem;padding:2px 6px;}
   .inputrow{display:flex;gap:8px;align-items:center;}
   .inputrow input{flex:1;background:var(--card2);border:1px solid var(--border);border-radius:10px;
@@ -131,123 +132,111 @@
 // ===== Лексика Spotlight 2 (сверено с книгой: XML-диалоги/песни Whiteboard + список My Home) =====
 const MODULES = [
   { id:'starter', title:'Starter', ruTitle:'Hello!', words:[
-    {en:'hello', ru:'привет', emoji:'👋'},
-    {en:'goodbye', ru:'до свидания', emoji:'👋'},
-    {en:'hi', ru:'привет', emoji:'😊'},
-    {en:'bye', ru:'пока', emoji:'🙋'},
+    {en:'hello', ru:'привет', emoji:'👋', cat:'greetings'},
+    {en:'goodbye', ru:'до свидания', emoji:'👋', cat:'greetings'},
+    {en:'hi', ru:'привет', emoji:'😊', cat:'greetings'},
+    {en:'bye', ru:'пока', emoji:'🙋', cat:'greetings'},
   ]},
   { id:'m1', title:'Module 1', ruTitle:'My family', words:[
-    {en:'mummy', ru:'мама', emoji:'👩'},
-    {en:'daddy', ru:'папа', emoji:'👨'},
-    {en:'grandma', ru:'бабушка', emoji:'👵'},
-    {en:'grandpa', ru:'дедушка', emoji:'👴'},
-    {en:'sister', ru:'сестра', emoji:'👧'},
-    {en:'brother', ru:'брат', emoji:'👦'},
-    {en:'family', ru:'семья', emoji:'👪'},
-    {en:'nanny', ru:'няня', emoji:'👵'},
-    {en:'one', ru:'один', emoji:'1️⃣'},
-    {en:'two', ru:'два', emoji:'2️⃣'},
-    {en:'three', ru:'три', emoji:'3️⃣'},
-    {en:'four', ru:'четыре', emoji:'4️⃣'},
-    {en:'five', ru:'пять', emoji:'5️⃣'},
-    {en:'six', ru:'шесть', emoji:'6️⃣'},
-    {en:'seven', ru:'семь', emoji:'7️⃣'},
-    {en:'eight', ru:'восемь', emoji:'8️⃣'},
-    {en:'nine', ru:'девять', emoji:'9️⃣'},
-    {en:'ten', ru:'десять', emoji:'🔟'},
-  ]},
-  { id:'m2', title:'Module 2', ruTitle:'At school', words:[
-    {en:'school', ru:'школа', emoji:'🏫'},
-    {en:'book', ru:'книга', emoji:'📖'},
-    {en:'pen', ru:'ручка', emoji:'🖊️'},
-    {en:'pencil', ru:'карандаш', emoji:'✏️'},
-    {en:'ruler', ru:'линейка', emoji:'📏'},
-    {en:'bag', ru:'портфель', emoji:'🎒'},
-    {en:'desk', ru:'парта', emoji:'🏫'},
-    {en:'teacher', ru:'учитель', emoji:'👩‍🏫'},
-    {en:'pupil', ru:'ученик', emoji:'🧒'},
-    {en:'red', ru:'красный', emoji:'🟥'},
-    {en:'yellow', ru:'жёлтый', emoji:'🟨'},
-    {en:'blue', ru:'синий', emoji:'🟦'},
-    {en:'green', ru:'зелёный', emoji:'🟩'},
-    {en:'white', ru:'белый', emoji:'⬜'},
-    {en:'black', ru:'чёрный', emoji:'⬛'},
+    {en:'mummy', ru:'мама', emoji:'👩', cat:'family', img:'source/images/mummy.webp'},
+    {en:'daddy', ru:'папа', emoji:'👨', cat:'family', img:'source/images/daddy.webp'},
+    {en:'grandma', ru:'бабушка', emoji:'👵', cat:'family', img:'source/images/grandma.webp'},
+    {en:'grandpa', ru:'дедушка', emoji:'👴', cat:'family', img:'source/images/grandpa.webp'},
+    {en:'sister', ru:'сестра', emoji:'👧', cat:'family', img:'source/images/sister.webp'},
+    {en:'brother', ru:'брат', emoji:'👦', cat:'family', img:'source/images/brother.webp'},
+    {en:'family', ru:'семья', emoji:'👪', cat:'family', img:'source/images/family.webp'},
+    {en:'nanny', ru:'няня', emoji:'👵', cat:'family'},
+    {en:'one', ru:'один', emoji:'1️⃣', cat:'numbers', img:'source/images/one.webp'},
+    {en:'two', ru:'два', emoji:'2️⃣', cat:'numbers', img:'source/images/two.webp'},
+    {en:'three', ru:'три', emoji:'3️⃣', cat:'numbers', img:'source/images/three.webp'},
+    {en:'four', ru:'четыре', emoji:'4️⃣', cat:'numbers', img:'source/images/four.webp'},
+    {en:'five', ru:'пять', emoji:'5️⃣', cat:'numbers', img:'source/images/five.webp'},
+    {en:'six', ru:'шесть', emoji:'6️⃣', cat:'numbers', img:'source/images/six.webp'},
+    {en:'seven', ru:'семь', emoji:'7️⃣', cat:'numbers', img:'source/images/seven.webp'},
+    {en:'eight', ru:'восемь', emoji:'8️⃣', cat:'numbers', img:'source/images/eight.webp'},
+    {en:'nine', ru:'девять', emoji:'9️⃣', cat:'numbers', img:'source/images/nine.webp'},
+    {en:'ten', ru:'десять', emoji:'🔟', cat:'numbers', img:'source/images/ten.webp'},
+    {en:'red', ru:'красный', emoji:'🟥', cat:'colours', img:'source/images/red.webp'},
+    {en:'yellow', ru:'жёлтый', emoji:'🟨', cat:'colours', img:'source/images/yellow.webp'},
+    {en:'blue', ru:'синий', emoji:'🟦', cat:'colours', img:'source/images/blue.webp'},
+    {en:'green', ru:'зелёный', emoji:'🟩', cat:'colours', img:'source/images/green.webp'},
+    {en:'white', ru:'белый', emoji:'⬜', cat:'colours', img:'source/images/white.webp'},
+    {en:'black', ru:'чёрный', emoji:'⬛', cat:'colours'},
   ]},
   { id:'m3', title:'Module 3', ruTitle:'My home', words:[
-    {en:'home', ru:'дом', emoji:'🏠'},
-    {en:'house', ru:'дом', emoji:'🏡'},
-    {en:'garden', ru:'сад', emoji:'🌳'},
-    {en:'kitchen', ru:'кухня', emoji:'🍳'},
-    {en:'bedroom', ru:'спальня', emoji:'🛏️'},
-    {en:'bathroom', ru:'ванная', emoji:'🚿'},
-    {en:'living room', ru:'гостиная', emoji:'🛋️'},
-    {en:'bath', ru:'ванна', emoji:'🛁'},
-    {en:'window', ru:'окно', emoji:'🪟'},
-    {en:'floor', ru:'пол', emoji:'🧱'},
-    {en:'door', ru:'дверь', emoji:'🚪'},
-    {en:'chair', ru:'стул', emoji:'🪑'},
-    {en:'table', ru:'стол', emoji:'🍽️'},
-    {en:'radio', ru:'радио', emoji:'📻'},
-    {en:'bed', ru:'кровать', emoji:'🛏️'},
-    {en:'tree house', ru:'дом на дереве', emoji:'🌲'},
-    {en:'brown', ru:'коричневый', emoji:'🟫'},
-    {en:'hall', ru:'коридор', emoji:'🚪'},
-    {en:'wall', ru:'стена', emoji:'🧱'},
-    {en:'stairs', ru:'лестница', emoji:'🪜'},
-    {en:'shelf', ru:'полка', emoji:'🗄️'},
+    {en:'home', ru:'дом', emoji:'🏠', cat:'home'},
+    {en:'house', ru:'дом', emoji:'🏡', cat:'home', img:'source/images/house.webp'},
+    {en:'garden', ru:'сад', emoji:'🌳', cat:'home', img:'source/images/garden.webp'},
+    {en:'kitchen', ru:'кухня', emoji:'🍳', cat:'home', img:'source/images/kitchen.webp'},
+    {en:'bedroom', ru:'спальня', emoji:'🛏️', cat:'home', img:'source/images/bedroom.webp'},
+    {en:'bathroom', ru:'ванная', emoji:'🚿', cat:'home', img:'source/images/bathroom.webp'},
+    {en:'living room', ru:'гостиная', emoji:'🛋️', cat:'home', img:'source/images/living-room.webp'},
+    {en:'bath', ru:'ванна', emoji:'🛁', cat:'home', img:'source/images/bath.webp'},
+    {en:'window', ru:'окно', emoji:'🪟', cat:'home', img:'source/images/window.webp'},
+    {en:'floor', ru:'пол', emoji:'🧱', cat:'home'},
+    {en:'door', ru:'дверь', emoji:'🚪', cat:'home', img:'source/images/door.webp'},
+    {en:'chair', ru:'стул', emoji:'🪑', cat:'home', img:'source/images/chair.webp'},
+    {en:'table', ru:'стол', emoji:'🍽️', cat:'home', img:'source/images/table.webp'},
+    {en:'radio', ru:'радио', emoji:'📻', cat:'home', img:'source/images/radio.webp'},
+    {en:'bed', ru:'кровать', emoji:'🛏️', cat:'home', img:'source/images/bed.webp'},
+    {en:'tree house', ru:'дом на дереве', emoji:'🌲', cat:'home', img:'source/images/tree-house.webp'},
+    {en:'brown', ru:'коричневый', emoji:'🟫', cat:'colours', img:'source/images/brown.webp'},
+    {en:'hall', ru:'коридор', emoji:'🚪', cat:'home'},
+    {en:'wall', ru:'стена', emoji:'🧱', cat:'home'},
+    {en:'stairs', ru:'лестница', emoji:'🪜', cat:'home'},
+    {en:'shelf', ru:'полка', emoji:'🗄️', cat:'home', img:'source/images/shelf.webp'},
   ]},
   { id:'m4', title:'Module 4', ruTitle:'Food', words:[
-    {en:'food', ru:'еда', emoji:'🍽️'},
-    {en:'burgers', ru:'бургеры', emoji:'🍔'},
-    {en:'biscuits', ru:'печенье', emoji:'🍪'},
-    {en:'bananas', ru:'бананы', emoji:'🍌'},
-    {en:'pizza', ru:'пицца', emoji:'🍕'},
-    {en:'chips', ru:'чипсы', emoji:'🥔'},
-    {en:'sandwiches', ru:'сэндвичи', emoji:'🥪'},
-    {en:'cake', ru:'торт', emoji:'🎂'},
-    {en:'candles', ru:'свечи', emoji:'🕯️'},
-    {en:'ice cream', ru:'мороженое', emoji:'🍦'},
-    {en:'chocolate cake', ru:'шоколадный торт', emoji:'🍫'},
-    {en:'bread', ru:'хлеб', emoji:'🍞'},
-    {en:'cheese', ru:'сыр', emoji:'🧀'},
-    {en:'honey', ru:'мёд', emoji:'🍯'},
-    {en:'meat', ru:'мясо', emoji:'🍖'},
-    {en:'milk', ru:'молоко', emoji:'🥛'},
-    {en:'eggs', ru:'яйца', emoji:'🥚'},
-    {en:'orange juice', ru:'апельсиновый сок', emoji:'🧃'},
-    {en:'fruit', ru:'фрукты', emoji:'🍎'},
+    {en:'food', ru:'еда', emoji:'🍽️', cat:'food'},
+    {en:'burgers', ru:'бургеры', emoji:'🍔', cat:'food', img:'source/images/burgers.webp'},
+    {en:'biscuits', ru:'печенье', emoji:'🍪', cat:'food', img:'source/images/biscuits.webp'},
+    {en:'bananas', ru:'бананы', emoji:'🍌', cat:'food', img:'source/images/bananas.webp'},
+    {en:'pizza', ru:'пицца', emoji:'🍕', cat:'food', img:'source/images/pizza.webp'},
+    {en:'chips', ru:'чипсы', emoji:'🥔', cat:'food', img:'source/images/chips.webp'},
+    {en:'sandwiches', ru:'сэндвичи', emoji:'🥪', cat:'food', img:'source/images/sandwiches.webp'},
+    {en:'cake', ru:'торт', emoji:'🎂', cat:'food', img:'source/images/cake.webp'},
+    {en:'candles', ru:'свечи', emoji:'🕯️', cat:'food', img:'source/images/candles.webp'},
+    {en:'ice cream', ru:'мороженое', emoji:'🍦', cat:'food', img:'source/images/ice-cream.webp'},
+    {en:'bread', ru:'хлеб', emoji:'🍞', cat:'food', img:'source/images/bread.webp'},
+    {en:'cheese', ru:'сыр', emoji:'🧀', cat:'food', img:'source/images/cheese.webp'},
+    {en:'honey', ru:'мёд', emoji:'🍯', cat:'food', img:'source/images/honey.webp'},
+    {en:'meat', ru:'мясо', emoji:'🍖', cat:'food'},
+    {en:'milk', ru:'молоко', emoji:'🥛', cat:'food', img:'source/images/milk.webp'},
+    {en:'eggs', ru:'яйца', emoji:'🥚', cat:'food', img:'source/images/eggs.webp'},
+    {en:'orange juice', ru:'апельсиновый сок', emoji:'🧃', cat:'food', img:'source/images/orange-juice.webp'},
+    {en:'fruit', ru:'фрукты', emoji:'🍎', cat:'food'},
   ]},
   { id:'m5', title:'Module 5', ruTitle:'Animals', words:[
-    {en:'fish', ru:'рыба', emoji:'🐟'},
-    {en:'frog', ru:'лягушка', emoji:'🐸'},
-    {en:'chimp', ru:'шимпанзе', emoji:'🐒'},
-    {en:'cat', ru:'кошка', emoji:'🐱'},
-    {en:'dog', ru:'собака', emoji:'🐶'},
-    {en:'bird', ru:'птица', emoji:'🐦'},
-    {en:'swim', ru:'плавать', emoji:'🏊'},
-    {en:'jump', ru:'прыгать', emoji:'🤸'},
-    {en:'climb', ru:'лазить', emoji:'🧗'},
+    {en:'fish', ru:'рыба', emoji:'🐟', cat:'animals', img:'source/images/fish.webp'},
+    {en:'frog', ru:'лягушка', emoji:'🐸', cat:'animals', img:'source/images/frog.webp'},
+    {en:'chimp', ru:'шимпанзе', emoji:'🐒', cat:'animals', img:'source/images/chimp.webp'},
+    {en:'cat', ru:'кошка', emoji:'🐱', cat:'animals', img:'source/images/cat.webp'},
+    {en:'dog', ru:'собака', emoji:'🐶', cat:'animals', img:'source/images/dog.webp'},
+    {en:'bird', ru:'птица', emoji:'🐦', cat:'animals', img:'source/images/bird.webp'},
+    {en:'swim', ru:'плавать', emoji:'🏊', cat:'actions', img:'source/images/swim.webp'},
+    {en:'jump', ru:'прыгать', emoji:'🤸', cat:'actions', img:'source/images/jump.webp'},
+    {en:'climb', ru:'лазить', emoji:'🧗', cat:'actions', img:'source/images/climb.webp'},
   ]},
   { id:'toys', title:'Review', ruTitle:'My toys', words:[
-    {en:'teddy bear', ru:'мишка', emoji:'🧸'},
-    {en:'toy box', ru:'коробка с игрушками', emoji:'📦'},
-    {en:'toy soldier', ru:'игрушечный солдат', emoji:'🪖'},
-    {en:'ballerina', ru:'балерина (кукла)', emoji:'🩰'},
-    {en:'doll', ru:'кукла', emoji:'🪆'},
+    {en:'teddy bear', ru:'мишка', emoji:'🧸', cat:'toys', img:'source/images/teddy-bear.webp'},
+    {en:'toy box', ru:'коробка с игрушками', emoji:'📦', cat:'toys', img:'source/images/toy-box.webp'},
+    {en:'toy soldier', ru:'игрушечный солдат', emoji:'🪖', cat:'toys', img:'source/images/toy-soldier.webp'},
+    {en:'ballerina', ru:'балерина (кукла)', emoji:'🩰', cat:'toys', img:'source/images/ballerina.webp'},
+    {en:'doll', ru:'кукла', emoji:'🪆', cat:'toys', img:'source/images/doll.webp'},
   ]},
   { id:'holiday', title:'Review', ruTitle:'Holiday', words:[
-    {en:'boat', ru:'лодка', emoji:'⛵'},
-    {en:'hat', ru:'шляпа', emoji:'👒'},
-    {en:'jacket', ru:'куртка', emoji:'🧥'},
-    {en:'island', ru:'остров', emoji:'🏝️'},
-    {en:'summer', ru:'лето', emoji:'☀️'},
-    {en:'holiday', ru:'каникулы/отпуск', emoji:'🏖️'},
-    {en:'sunny', ru:'солнечно', emoji:'☀️'},
-    {en:'raining', ru:'дождь', emoji:'🌧️'},
-    {en:'windy', ru:'ветрено', emoji:'🌬️'},
-    {en:'cold', ru:'холодно', emoji:'🥶'},
-    {en:'clown', ru:'клоун', emoji:'🤡'},
-    {en:'magician', ru:'волшебник', emoji:'🪄'},
+    {en:'boat', ru:'лодка', emoji:'⛵', cat:'holidays'},
+    {en:'hat', ru:'шляпа', emoji:'👒', cat:'holidays', img:'source/images/hat.webp'},
+    {en:'jacket', ru:'куртка', emoji:'🧥', cat:'holidays', img:'source/images/jacket.webp'},
+    {en:'island', ru:'остров', emoji:'🏝️', cat:'holidays', img:'source/images/island.webp'},
+    {en:'summer', ru:'лето', emoji:'☀️', cat:'holidays', img:'source/images/summer.webp'},
+    {en:'holiday', ru:'каникулы/отпуск', emoji:'🏖️', cat:'holidays', img:'source/images/holiday.webp'},
+    {en:'sunny', ru:'солнечно', emoji:'☀️', cat:'weather', img:'source/images/sunny.webp'},
+    {en:'raining', ru:'дождь', emoji:'🌧️', cat:'weather', img:'source/images/raining.webp'},
+    {en:'windy', ru:'ветрено', emoji:'🌬️', cat:'weather', img:'source/images/windy.webp'},
+    {en:'cold', ru:'холодно', emoji:'🥶', cat:'weather', img:'source/images/cold.webp'},
+    {en:'clown', ru:'клоун', emoji:'🤡', cat:'holidays', img:'source/images/clown.webp'},
+    {en:'magician', ru:'волшебник', emoji:'🪄', cat:'holidays', img:'source/images/magician.webp'},
   ]},
 ];
 // ===== Генераторы заданий (5 типов) =====
@@ -255,8 +244,10 @@ function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const
 function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 function uniq(arr){ return Array.from(new Set(arr)); }
 
-// Тип 1: слово ↔ картинка (эмодзи). Показываем слово, выбираем картинку.
-// Дедуп по эмодзи: в вариантах не может быть двух одинаковых картинок.
+// Тип 1: слово ↔ картинка. Показываем слово, выбираем картинку.
+// Если у слова есть картинка из учебника (img) — показываем её, иначе эмодзи.
+// Дедуп по эмодзи (ans): в вариантах не может быть двух одинаковых ответов (иначе ответ неоднозначен).
+// optsImgs — параллельный массив путей к картинкам (null → эмодзи).
 function genPicture(word, pool){
   const seen = new Set([word.emoji]);
   const distractors = [];
@@ -265,10 +256,10 @@ function genPicture(word, pool){
     seen.add(w.emoji); distractors.push(w);
     if(distractors.length===3) break;
   }
-  const opts = shuffle([word.emoji, ...distractors.map(w=>w.emoji)]);
+  const sel = shuffle([word, ...distractors]);
   return { key:'pic:'+word.en, type:'picture',
     q:{text:'Выбери картинку к слову', en:word.en},
-    ans:word.emoji, opts, value:'', fresh:true };
+    ans:word.emoji, opts:sel.map(w=>w.emoji), optsImgs:sel.map(w=>w.img||null), value:'', fresh:true };
 }
 
 // Тип 2: пропущенная буква. Эмодзи скрыт (анти-паттерн).
@@ -284,16 +275,33 @@ function genLetter(word, letterPool){
     ans:missing, opts, value:'', fresh:true };
 }
 
-// Тип 3: лишнее слово. Эмодзи скрыт (анти-паттерн). 3 слова модуля + 1 чужое = 4 варианта, ответ — чужое.
+// Тип 3: лишнее слово по семантическим категориям. 3 слова ОДНОЙ категории + 1 слово ДРУГОЙ категории.
+// Ответ — слово из «чужой» категории (его категория не совпадает с категорией тройки).
 // q.en = якорное слово модуля (согласовано с genPicture/genPair) — нужно для схемы problems {en,ans,type} в finishCard (D066).
 function genOddOne(word, moduleWords, allWords){
-  const others = shuffle(moduleWords.filter(w=>w.en!==word.en)).slice(0,2);
-  const foreignPool = allWords.filter(w=>!moduleWords.some(m=>m.en===w.en));
-  const foreign = pick(foreignPool);
-  const opts = shuffle([word, ...others, foreign]);
-  return { key:'odd:'+foreign.en+':'+word.en, type:'odd',
+  // Группируем слова модуля по категориям; годятся категории минимум из 3 слов
+  const byCat = {};
+  for(const w of moduleWords){ (byCat[w.cat] = byCat[w.cat] || []).push(w); }
+  const cats = Object.keys(byCat).filter(c => byCat[c].length >= 3);
+  let three, oddCat = null;
+  if(cats.length){
+    const c = pick(cats);
+    three = shuffle(byCat[c]).slice(0,3);
+    const otherCats = Object.keys(byCat).filter(k => k !== c);
+    if(otherCats.length) oddCat = pick(otherCats);
+  } else {
+    three = shuffle(moduleWords).slice(0,3); // страховка: категория < 3 слов
+  }
+  const usedEn = new Set(three.map(w=>w.en));
+  const threeCats = new Set(three.map(w=>w.cat));
+  // «Лишнее» слово: preferably из другой категории модуля, иначе любое слово ДРУГОЙ категории вне тройки
+  let pool = oddCat ? allWords.filter(w => w.cat === oddCat && !usedEn.has(w.en)) : [];
+  if(!pool.length) pool = allWords.filter(w => !usedEn.has(w.en) && !threeCats.has(w.cat));
+  const odd = pick(pool);
+  const opts = shuffle([...three.map(w=>w.en), odd.en]);
+  return { key:'odd:'+odd.en+':'+three.map(w=>w.en).sort().join('+'), type:'odd',
     q:{text:'Найди лишнее слово', en:word.en},
-    ans:foreign.en, opts:opts.map(w=>w.en), value:'', fresh:true };
+    ans:odd.en, opts, value:'', fresh:true };
 }
 
 // Тип 4: пара слово–перевод (en ↔ ru). Дистракторы дедуплицируются по переводу
@@ -336,7 +344,7 @@ function makeTask(type, word, moduleWords, allWords, letterPool){
   }
 }
 // ===== Логика карточки =====
-const TASKS_PER_CARD = 12; // число заданий в карточке (легко правится)
+const TASKS_PER_CARD = 20; // число заданий в карточке (легко правится)
 const TYPE_LABEL = {
   picture:'Слово ↔ картинка', letter:'Пропущенная буква', odd:'Лишнее слово',
   pair:'Слово и перевод', build:'Собери слово',
@@ -345,18 +353,29 @@ const state = { module:null, tasks:[], idx:0, answers:{}, results:{}, stars:0 };
 
 function buildCard(module, allWords, letterPool){
   const words = shuffle(module.words);
-  const n = Math.min(TASKS_PER_CARD, words.length);
+  // Малые модули (Starter/Toys) дают меньше заданий: words*3, но не гоняемся за 20
+  const n = Math.min(TASKS_PER_CARD, Math.max(12, words.length * 3));
   const types = shuffle(['picture','letter','odd','pair','build']);
   const tasks = [];
   const usedKeys = new Set();
   for(let i=0;i<n;i++){
-    const word = words[i];
+    const word = words[i % words.length]; // цикл по словам (для 20 заданий при малом числе слов)
     let type = types[i % types.length];
     // Фразы из двух слов (living room) не собираем из букв — заменяем на пару.
     if(type==='build' && word.en.includes(' ')) type='pair';
     let t = makeTask(type, word, module.words, allWords, letterPool);
     let guard=0;
-    while(usedKeys.has(t.key) && guard<8){ type=pick(types); t=makeTask(type, word, module.words, allWords, letterPool); guard++; }
+    while(usedKeys.has(t.key) && guard<8){
+      type=pick(types);
+      // Фразы из двух слов не собираем из букв — и при повторном выборе типа тоже
+      if(type==='build' && word.en.includes(' ')) type='pair';
+      t=makeTask(type, word, module.words, allWords, letterPool);
+      guard++;
+    }
+    // Корень flaky-бага (D069): при цикле слов одно слово повторяется с тем же типом,
+    // ключ может совпасть, а гард исчерпает 8 повторов (особенно для фраз, где build→pair).
+    // Гарантия уникальности: если ключ всё ещё занят — уникальный суффикс по индексу задания.
+    if(usedKeys.has(t.key)) t.key = t.key + '#' + i;
     usedKeys.add(t.key);
     tasks.push(t);
   }
@@ -394,8 +413,12 @@ function renderTask(){
 
   if(t.opts){
     const opts = document.createElement('div'); opts.className='opts';
-    t.opts.forEach(o=>{
-      const b = document.createElement('button'); b.className='opt'; b.textContent=o;
+    t.opts.forEach((o,i)=>{
+      const b = document.createElement('button'); b.className='opt';
+      const src = t.optsImgs ? t.optsImgs[i] : null;
+      if(src){ const im=document.createElement('img'); im.src=src; im.className='opt-img'; im.alt=o; b.appendChild(im); }
+      else b.textContent=o;
+      b.dataset.opt=o;
       if(t.type==='picture') b.style.fontSize='1.6rem';
       b.addEventListener('click',()=>answer(t,o,b,opts));
       opts.appendChild(b);
@@ -426,7 +449,7 @@ function answer(t, val, btn, optsWrap){
   } else {
     fb.textContent='Неверно. Правильно: '+t.ans; fb.className='feedback no';
     if(btn){ btn.classList.add('wrong');
-      if(optsWrap) Array.from(optsWrap.children).forEach(c=>{ if(c.textContent===t.ans) c.classList.add('correct'); });
+      if(optsWrap) Array.from(optsWrap.children).forEach(c=>{ if(c.dataset.opt===t.ans) c.classList.add('correct'); });
     }
   }
   updateProgress();
