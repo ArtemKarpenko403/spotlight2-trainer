@@ -382,13 +382,56 @@ function buildCard(module, allWords, letterPool){
   return tasks;
 }
 
-function speak(text){
-  if(!window.speechSynthesis) return;
+// Озвучка с обходом iOS-ограничений (паттерн из english-trainer):
+// 1) голоса на iOS грузятся асинхронно → onvoiceschanged + initVoice;
+// 2) кэшированный объект голоса может стать недействительным → тишина, сверяем со списком;
+// 3) iOS паузит речь при сворачивании вкладки/приложения → resume при возврате.
+let voice=null;
+// Выбор самого разборчивого английского голоса: нейронные/Google > en-GB > en-US > любой en.
+// Старые роботизированные голоса (Microsoft Hazel и т.п.) дети плохо понимают.
+function bestVoice(vs){
+  let best=null,bs=-1;
+  for(const v of vs){
+    const n=v.name||'',l=String(v.lang||'');let s=0;
+    if(/google uk english/i.test(n))s=100;
+    else if(/microsoft (aria|sonia|emma|amy|benjamin|ryan|natasha|ava)/i.test(n))s=95;
+    else if(/^en-gb/i.test(l))s=80;
+    else if(/^en-us/i.test(l))s=70;
+    else if(/^en/i.test(l))s=60;
+    if(s>bs){bs=s;best=v}
+  }
+  return best;
+}
+function initVoice(){
+  if(!('speechSynthesis' in window))return;
+  const vs=speechSynthesis.getVoices();
+  if(!vs.length)return;
+  voice=bestVoice(vs);
+}
+if('speechSynthesis' in window){
   try{
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-GB'; u.rate = 0.9;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
+    speechSynthesis.onvoiceschanged=initVoice;initVoice();
+    // iOS: при сворачивании вкладки/приложения речь приостанавливается — возобновить при возврате.
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&speechSynthesis.paused)speechSynthesis.resume()});
+  }catch(e){}
+}
+function speak(text){
+  if(!('speechSynthesis' in window))return;
+  try{
+    const vs=speechSynthesis.getVoices();
+    if(!vs.length)initVoice(); // голоса ещё не загружены — попробовать перечитать
+    let v=voice;
+    if(vs.length){
+      // iOS: кэшированный объект голоса может стать недействительным → тишина.
+      // Сверяем с текущим списком (по ссылке или name+lang); если не найден или не выбран — берём лучший.
+      if(!v)v=bestVoice(vs);
+      else if(!vs.some(x=>x===v||(x.name===v.name&&x.lang===v.lang)))v=bestVoice(vs);
+    }
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='en-GB'; u.rate=0.9;
+    if(v){u.voice=v;u.lang=v.lang||'en-GB';}
+    if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
+    speechSynthesis.speak(u);
   }catch(e){}
 }
 
